@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Reporte de Inventario{% endblock %}
+
+{% block content %}
+<h2>📊 Reporte de Inventario</h2>
+
+<form method="get" class="row g-3 mb-4">
+  <div class="col-md-4">
+    <label>Categoría</label>
+    <select name="categoria" class="form-control">
+      <option value="">Todas</option>
+      {% for c in categorias %}
+      <option value="{{ c.id }}"
+              {% if filtros.categoria_id == c.id %}selected{% endif %}>
+        {{ c.nombre }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label>Cantidad máxima (alerta)</label>
+    <input type="number" name="min_cantidad" class="form-control"
+           value="{{ filtros.min_cantidad }}" placeholder="Ej: 10">
+    <small class="text-muted">Mostrar productos con stock menor o igual a este valor.</small>
+  </div>
+  <div class="col-md-4 d-flex align-items-end">
+    <div>
+      <button class="btn btn-primary">Filtrar</button>
+      <a href="{% url 'reportes:reporte_inventario' %}" class="btn btn-secondary">Limpiar</a>
+
+      <a href="{% url 'reportes:exportar_inventario_csv' %}?{{ request.GET.urlencode }}"
+         class="btn btn-outline-success ms-2">
+        ⬇ CSV
+      </a>
+      <a href="{% url 'reportes:exportar_inventario_pdf' %}?{{ request.GET.urlencode }}"
+         class="btn btn-outline-danger ms-2">
+        ⬇ PDF
+      </a>
+    </div>
+  </div>
+</form>
+
+<div class="my-4">
+  <canvas id="inventarioChart" height="100"></canvas>
+</div>
+
+<table class="table table-striped" id="tabla-inventario">
+  <thead>
+    <tr>
+      <th onclick="ordenarTabla(0)">Código</th>
+      <th onclick="ordenarTabla(1)">Nombre</th>
+      <th onclick="ordenarTabla(2)">Categoría</th>
+      <th onclick="ordenarTabla(3)">Proveedor</th>
+      <th onclick="ordenarTabla(4)">Stock</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in productos %}
+    <tr {% if filtros.min_cantidad and p.cantidad_en_inventario <= filtros.min_cantidad|default:0 %}
+          class="table-warning"
+        {% endif %}>
+      <td>{{ p.codigo }}</td>
+      <td>{{ p.nombre }}</td>
+      <td>
+        {% if p.categoria %}
+            {{ p.categoria.nombre }}
+        {% else %}
+            Sin categoría
+        {% endif %}
+      </td>
+
+      <td>
+        {% if p.proveedor %}
+            {{ p.proveedor.nombre_empresa }}
+        {% else %}
+            Sin proveedor
+        {% endif %}
+     </td>
+      <td>{{ p.cantidad_en_inventario }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No hay productos con esos filtros.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const invLabels = {{ chart_labels|safe }};
+  const invData = {{ chart_data|safe }};
+
+  const ctxInv = document.getElementById('inventarioChart').getContext('2d');
+  new Chart(ctxInv, {
+    type: 'bar',
+    data: {
+      labels: invLabels,
+      datasets: [{
+        label: 'Stock por producto',
+        data: invData,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  function ordenarTabla(colIndex) {
+    const tabla = document.getElementById('tabla-inventario');
+    const filas = Array.from(tabla.tBodies[0].rows);
+    const asc = tabla.getAttribute('data-ord') !== 'asc';
+    filas.sort((a, b) => {
+      const A = a.cells[colIndex].innerText;
+      const B = b.cells[colIndex].innerText;
+      if (!isNaN(A) && !isNaN(B)) {
+        return asc ? A - B : B - A;
+      }
+      return asc ? A.localeCompare(B) : B.localeCompare(A);
+    });
+    filas.forEach(f => tabla.tBodies[0].appendChild(f));
+    tabla.setAttribute('data-ord', asc ? 'asc' : 'desc');
+  }
+</script>
+
+{% endblock %}

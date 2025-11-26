@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ accion }} Categoría{% endblock %}
+
+{% block content %}
+<h2>{{ accion }} Categoría</h2>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label class="form-label">Nombre</label>
+    <input type="text" name="nombre" class="form-control"
+           value="{{ categoria.nombre|default:'' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Descripción</label>
+    <textarea name="descripcion" class="form-control">{{ categoria.descripcion|default:'' }}</textarea>
+  </div>
+
+  <button type="submit" class="btn btn-success">💾 Guardar</button>
+  <a href="{% url 'categorias_lista' %}" class="btn btn-secondary">↩️ Cancelar</a>
+</form>
+
+{% endblock %}

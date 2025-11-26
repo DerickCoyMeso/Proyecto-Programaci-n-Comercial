@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Pedidos de Venta{% endblock %}
+
+{% block content %}
+<h2>Pedidos de Venta</h2>
+
+<a href="{% url 'venta_nueva' %}" class="btn btn-primary mb-3">➕ Nuevo Pedido</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Número</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Total</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for v in ventas %}
+        <tr>
+            <td>{{ v.numero_pedido }}</td>
+            <td>{{ v.cliente.nombre_completo }}</td>
+            <td>{{ v.fecha_pedido }}</td>
+            <td>{{ v.estado|title }}</td>
+            <td>Q{{ v.total }}</td>
+
+            <td>
+                <a href="{% url 'venta_detalle' v.id %}" class="btn btn-sm btn-info">Ver</a>
+
+                {% if v.estado == "pendiente" %}
+                <a href="{% url 'venta_completar' v.id %}" class="btn btn-sm btn-success">
+                    ✔ Completar
+                </a>
+                {% endif %}
+
+                <a href="{% url 'venta_eliminar' v.id %}"
+                   class="btn btn-sm btn-danger"
+                   onclick="return confirm('¿Eliminar este pedido?')">
+                    ❌
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No hay pedidos registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

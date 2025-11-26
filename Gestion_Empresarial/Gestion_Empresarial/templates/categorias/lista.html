@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Categorías{% endblock %}
+
+{% block content %}
+<h2>🏷️ Categorías de Productos</h2>
+<a href="{% url 'categorias_nuevo' %}" class="btn btn-primary mb-3">➕ Nueva Categoría</a>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Descripción</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in categorias %}
+      <tr>
+        <td>{{ c.nombre }}</td>
+        <td>{{ c.descripcion|default:"-" }}</td>
+        <td>
+          <a href="{% url 'categorias_editar' c.id %}" class="btn btn-warning btn-sm">✏️ Editar</a>
+          <a href="{% url 'categorias_eliminar' c.id %}" class="btn btn-danger btn-sm"
+             onclick="return confirm('¿Deseas eliminar esta categoría?')"
+          >🗑️ Eliminar</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3">No hay categorías registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

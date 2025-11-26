@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}{{ accion }} Orden de Compra{% endblock %}
+
+{% block content %}
+<h2>{{ accion }} Orden de Compra</h2>
+
+<form method="post">
+  {% csrf_token %}
+
+  <!-- Número de orden -->
+  <div class="mb-3">
+    <label>Número de orden</label>
+    <input type="text" name="numero_orden" class="form-control"
+           value="{{ orden.numero_orden|default:'' }}" required>
+  </div>
+
+  <!-- Proveedor -->
+  <div class="mb-3">
+    <label>Proveedor</label>
+    <select name="proveedor" class="form-control" required>
+      <option value="">-- Seleccione --</option>
+      {% for p in proveedores %}
+        <option value="{{ p.id }}" {% if orden and orden.proveedor.id == p.id %}selected{% endif %}>
+          {{ p.nombre_empresa }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Estado -->
+  <div class="mb-3">
+    <label>Estado</label>
+    <select name="estado" class="form-control">
+      <option value="pendiente" {% if orden and orden.estado == "pendiente" %}selected{% endif %}>Pendiente</option>
+      <option value="recibida" {% if orden and orden.estado == "recibida" %}selected{% endif %}>Recibida</option>
+      <option value="cancelada" {% if orden and orden.estado == "cancelada" %}selected{% endif %}>Cancelada</option>
+    </select>
+  </div>
+
+  <hr>
+  <h4>Detalles de la compra</h4>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Cantidad</th>
+        <th>Costo unitario</th>
+        <th>Subtotal</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody id="detalle-rows">
+
+      {% for i in "12345" %}
+      <tr>
+        <td>
+          <select name="producto" class="form-control" onchange="actualizarFila(this)">
+            <option value="" data-precio="0">-- Seleccione --</option>
+            {% for prod in productos %}
+              <option value="{{ prod.id }}" data-precio="{{ prod.precio_compra }}">
+                {{ prod.nombre }}
+              </option>
+            {% endfor %}
+          </select>
+        </td>
+
+        <td>
+          <input type="number" name="cantidad" class="form-control" min="1" 
+                 oninput="actualizarFila(this)">
+        </td>
+
+        <td>
+          <input type="number" name="costo_unitario" class="form-control" step="0.01"
+                 oninput="actualizarFila(this)">
+        </td>
+
+        <td>
+          <input type="text" class="form-control subtotal" value="0" readonly>
+        </td>
+
+        <td>
+          <button type="button" class="btn btn-danger" onclick="eliminarFila(this)">❌</button>
+        </td>
+      </tr>
+      {% endfor %}
+
+    </tbody>
+</table>
+
+
+  <!-- Agregar más filas -->
+  <button type="button" class="btn btn-secondary mb-3" onclick="agregarFila()">➕ Agregar fila</button>
+
+  <br>
+
+  <button type="submit" class="btn btn-success">💾 Guardar</button>
+  <a href="{% url 'ordenes_compra_lista' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+<script>
+function agregarFila() {
+    const tbody = document.getElementById("detalle-rows");
+
+    const firstRow = tbody.children[0];
+    const newRow = firstRow.cloneNode(true);
+
+    // reset inputs
+    newRow.querySelectorAll("input").forEach(i => i.value = "");
+    newRow.querySelectorAll("select").forEach(s => s.value = "");
+
+    tbody.appendChild(newRow);
+}
+
+function eliminarFila(btn) {
+    const tbody = document.getElementById("detalle-rows");
+
+    // evitar eliminar todas las filas
+    if (tbody.children.length <= 1) {
+        alert("Debe haber al menos una fila.");
+        return;
+    }
+
+    btn.closest("tr").remove();
+}
+
+function actualizarFila(elemento) {
+    let fila = elemento.closest("tr");
+
+    let select = fila.querySelector("select[name='producto']");
+    let precio = parseFloat(select.options[select.selectedIndex].dataset.precio || 0);
+
+    let cantidad = parseFloat(fila.querySelector("input[name='cantidad']").value || 0);
+    let costo_input = fila.querySelector("input[name='costo_unitario']");
+    let subtotal_input = fila.querySelector(".subtotal");
+
+    // Si costo unitario está vacío, usar el precio del producto
+    if (!costo_input.value || costo_input.value === "0") {
+        costo_input.value = precio;
+    }
+
+    let costo = parseFloat(costo_input.value || 0);
+    let subtotal = cantidad * costo;
+
+    subtotal_input.value = subtotal.toFixed(2);
+
+    actualizarTotal();
+}
+
+function actualizarTotal() {
+    let subtotales = document.querySelectorAll(".subtotal");
+    let total = 0;
+
+    subtotales.forEach(s => {
+        total += parseFloat(s.value || 0);
+    });
+
+    document.getElementById("total-orden").innerText = total.toFixed(2);
+}
+
+function agregarFila() {
+    const tbody = document.getElementById("detalle-rows");
+    const firstRow = tbody.children[0];
+    const newRow = firstRow.cloneNode(true);
+
+    newRow.querySelectorAll("input").forEach(i => i.value = "");
+    newRow.querySelectorAll("select").forEach(s => s.value = "");
+    newRow.querySelector(".subtotal").value = "0";
+
+    tbody.appendChild(newRow);
+}
+
+function eliminarFila(btn) {
+    const tbody = document.getElementById("detalle-rows");
+
+    if (tbody.children.length <= 1) {
+        alert("Debe haber al menos una fila.");
+        return;
+    }
+
+    btn.closest("tr").remove();
+    actualizarTotal();
+}
+
+
+</script>
+
+{% endblock %}

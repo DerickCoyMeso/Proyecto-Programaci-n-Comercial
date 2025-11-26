@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ accion }} Pedido{% endblock %}
+
+{% block content %}
+<h2>{{ accion }} Pedido de Venta</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Número de pedido</label>
+        <input type="text" name="numero_pedido" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Cliente</label>
+        <select name="cliente" class="form-control" required>
+            <option value="">-- Seleccione --</option>
+            {% for c in clientes %}
+            <option value="{{ c.id }}">{{ c.nombre_completo }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <hr>
+    <h4>Productos</h4>
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio unitario</th>
+            <th></th>
+        </tr>
+        </thead>
+
+        <tbody id="rows">
+        <tr>
+            <td>
+                <select name="producto" class="form-control producto-select" onchange="cargarPrecio(this)">
+                    <option value="">-- Seleccione --</option>
+                    {% for p in productos %}
+                    <option value="{{ p.id }}" data-precio="{{ p.precio_venta }}">
+                        {{ p.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </td>
+            <td><input type="number" name="cantidad" min="1" class="form-control"></td>
+            <td><input type="number" name="precio_unitario" step="0.01" class="form-control"></td>
+            <td><button type="button" class="btn btn-danger" onclick="eliminarFila(this)">❌</button></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary" onclick="agregarFila()">➕ Agregar fila</button>
+    <br><br>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a href="{% url 'ventas_lista' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+
+<script>
+function agregarFila() {
+    let tbody = document.getElementById("rows");
+    let first = tbody.children[0];
+    let newRow = first.cloneNode(true);
+
+    newRow.querySelectorAll("input").forEach(e => e.value = "");
+    newRow.querySelectorAll("select").forEach(e => e.value = "");
+
+    tbody.appendChild(newRow);
+}
+
+function eliminarFila(btn) {
+    let tbody = document.getElementById("rows");
+
+    if (tbody.children.length > 1) {
+        btn.closest("tr").remove();
+    }
+}
+
+function cargarPrecio(select) {
+    let precio = select.options[select.selectedIndex].dataset.precio;
+    let row = select.closest("tr");
+    row.querySelector("input[name='precio_unitario']").value = precio;
+}
+</script>
+
+{% endblock %}

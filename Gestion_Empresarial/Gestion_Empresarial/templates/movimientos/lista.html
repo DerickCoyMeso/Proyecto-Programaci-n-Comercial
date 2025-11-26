@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Movimientos de Inventario{% endblock %}
+
+{% block content %}
+<h2>Movimientos de Inventario</h2>
+
+<a href="{% url 'movimiento_nuevo' %}" class="btn btn-primary mb-3">
+    ➕ Nuevo Movimiento
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Producto</th>
+            <th>Tipo</th>
+            <th>Cantidad</th>
+            <th>Referencia</th>
+            <th>Eliminar</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in movimientos %}
+        <tr>
+            <td>{{ m.fecha_movimiento|date:"d/m/Y H:i" }}</td>
+            <td>{{ m.producto.nombre }}</td>
+            <td>{{ m.get_tipo_movimiento_display }}</td>
+            <td>{{ m.cantidad }}</td>
+            <td>{{ m.referencia }}</td>
+            <td>
+                <a onclick="return confirm('¿Eliminar movimiento?')"
+                   class="btn btn-danger btn-sm"
+                   href="{% url 'movimiento_eliminar' m.id %}">
+                    ❌
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

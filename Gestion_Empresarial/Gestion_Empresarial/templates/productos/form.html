@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ accion }} Producto{% endblock %}
+
+{% block content %}
+<h2>{{ accion }} Producto</h2>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label>Código</label>
+    <input type="text" name="codigo" class="form-control"
+           value="{{ producto.codigo|default:'' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label>Nombre</label>
+    <input type="text" name="nombre" class="form-control"
+           value="{{ producto.nombre|default:'' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label>Descripción</label>
+    <textarea name="descripcion" class="form-control">{{ producto.descripcion|default:'' }}</textarea>
+  </div>
+
+  <div class="mb-3">
+    <label>Precio venta</label>
+    <input type="number" step="0.01" name="precio_venta" class="form-control"
+           value="{{ producto.precio_venta|default:'' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label>Precio compra</label>
+    <input type="number" step="0.01" name="precio_compra" class="form-control"
+           value="{{ producto.precio_compra|default:'' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label>Cantidad inventario</label>
+    <input type="number" name="cantidad_en_inventario" class="form-control"
+           value="{{ producto.cantidad_en_inventario|default:0 }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label>Categoría</label>
+    <select name="categoria" class="form-control">
+      {% for cat in categorias %}
+        <option value="{{ cat.id }}" {% if producto.categoria.id == cat.id %}selected{% endif %}>{{ cat.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label>Proveedor</label>
+    <select name="proveedor" class="form-control">
+      {% for prov in proveedores %}
+        <option value="{{ prov.id }}" {% if producto.proveedor.id == prov.id %}selected{% endif %}>{{ prov.nombre_empresa }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-success">Guardar</button>
+  <a href="{% url 'productos_lista' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

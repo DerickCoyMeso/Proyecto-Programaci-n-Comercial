@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ accion }} Proveedor{% endblock %}
+
+{% block content %}
+<h2>{{ accion }} Proveedor</h2>
+<form method="post">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label class="form-label">Nombre de la empresa</label>
+    <input type="text" name="nombre_empresa" class="form-control"
+           value="{{ proveedor.nombre_empresa|default:'' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Contacto principal</label>
+    <input type="text" name="contacto_principal" class="form-control"
+           value="{{ proveedor.contacto_principal|default:'' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Teléfono</label>
+    <input type="text" name="telefono" class="form-control"
+           value="{{ proveedor.telefono|default:'' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Dirección</label>
+    <input type="text" name="direccion" class="form-control"
+           value="{{ proveedor.direccion|default:'' }}">
+  </div>
+
+  <button type="submit" class="btn btn-success">💾 Guardar</button>
+  <a href="{% url 'proveedores_lista' %}" class="btn btn-secondary">↩️ Cancelar</a>
+</form>
+{% endblock %}

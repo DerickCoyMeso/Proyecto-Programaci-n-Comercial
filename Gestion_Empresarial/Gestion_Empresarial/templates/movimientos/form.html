@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Movimiento{% endblock %}
+
+{% block content %}
+<h2>Registrar Movimiento de Inventario</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Producto</label>
+        <select name="producto" class="form-control" required>
+            <option value="">-- Seleccione --</option>
+            {% for p in productos %}
+            <option value="{{ p.id }}">{{ p.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Tipo de movimiento</label>
+        <select name="tipo_movimiento" class="form-control" required>
+            <option value="entrada">Entrada</option>
+            <option value="salida">Salida</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Cantidad</label>
+        <input type="number" name="cantidad" class="form-control" min="1" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Referencia</label>
+        <input type="text" name="referencia" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Descripción</label>
+        <textarea name="descripcion" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a href="{% url 'movimientos_lista' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+{% endblock %}

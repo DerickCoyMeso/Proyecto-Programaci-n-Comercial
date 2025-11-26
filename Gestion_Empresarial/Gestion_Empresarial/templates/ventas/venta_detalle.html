@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Detalle del Pedido{% endblock %}
+
+{% block content %}
+
+<h2>Detalle del Pedido #{{ venta.numero_pedido }}</h2>
+
+<p><strong>Cliente:</strong> {{ venta.cliente.nombre_completo }}</p>
+<p><strong>Fecha:</strong> {{ venta.fecha_pedido }}</p>
+<p><strong>Estado:</strong> {{ venta.estado|title }}</p>
+<p><strong>Total:</strong> Q{{ venta.total }}</p>
+
+<hr>
+
+<h4>Productos</h4>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio unitario</th>
+            <th>Subtotal</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for d in detalles %}
+        <tr>
+            <td>{{ d.producto.nombre }}</td>
+            <td>{{ d.cantidad }}</td>
+            <td>Q{{ d.precio_unitario }}</td>
+            <td>Q{{ d.subtotal }}</td>
+
+            <td>
+                {% if venta.estado == "pendiente" %}
+                <a href="{% url 'detalle_venta_eliminar' d.id %}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('¿Eliminar este producto?')">
+                    ❌
+                </a>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5">No hay productos registrados.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'ventas_lista' %}" class="btn btn-secondary">Volver</a>
+
+{% endblock %}

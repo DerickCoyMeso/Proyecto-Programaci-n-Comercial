@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Órdenes de Compra{% endblock %}
+
+{% block content %}
+<h2>🧾 Órdenes de Compra</h2>
+
+<a href="{% url 'orden_compra_nueva' %}" class="btn btn-primary mb-3">➕ Nueva Orden de Compra</a>
+
+<table class="table table-striped">
+  <thead

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Reporte de Ventas{% endblock %}
+
+{% block content %}
+<h2>📊 Reporte de Ventas</h2>
+
+<form method="get" class="row g-3 mb-4">
+  <div class="col-md-3">
+    <label>Fecha inicio</label>
+    <input type="date" name="fecha_inicio" class="form-control"
+           value="{{ filtros.fecha_inicio }}">
+  </div>
+  <div class="col-md-3">
+    <label>Fecha fin</label>
+    <input type="date" name="fecha_fin" class="form-control"
+           value="{{ filtros.fecha_fin }}">
+  </div>
+  <div class="col-md-3">
+    <label>Cliente</label>
+    <select name="cliente" class="form-control">
+      <option value="">Todos</option>
+      {% for c in clientes %}
+      <option value="{{ c.id }}"
+              {% if filtros.cliente_id == c.id %}selected{% endif %}>
+        {{ c.nombre_completo }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label>Producto</label>
+    <select name="producto" class="form-control">
+      <option value="">Todos</option>
+      {% for p in productos %}
+      <option value="{{ p.id }}"
+              {% if filtros.producto_id == p.id %}selected{% endif %}>
+        {{ p.nombre }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12 mt-3">
+    <button class="btn btn-primary">Filtrar</button>
+    <a href="{% url 'reportes:reporte_ventas' %}" class="btn btn-secondary">Limpiar</a>
+
+    <a href="{% url 'reportes:exportar_ventas_csv' %}?{{ request.GET.urlencode }}"
+       class="btn btn-outline-success ms-2">
+      ⬇ CSV
+    </a>
+    <a href="{% url 'reportes:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}"
+       class="btn btn-outline-danger ms-2">
+      ⬇ PDF
+    </a>
+  </div>
+</form>
+
+<h5>Total general: <strong>Q {{ total_general }}</strong></h5>
+
+<div class="my-4">
+  <canvas id="ventasChart" height="100"></canvas>
+</div>
+
+<table class="table table-striped" id="tabla-ventas">
+  <thead>
+    <tr>
+      <th onclick="ordenarTabla(0)">Fecha</th>
+      <th onclick="ordenarTabla(1)">Número</th>
+      <th onclick="ordenarTabla(2)">Cliente</th>
+      <th onclick="ordenarTabla(3)">Producto</th>
+      <th onclick="ordenarTabla(4)">Cantidad</th>
+      <th onclick="ordenarTabla(5)">Precio Unitario</th>
+      <th onclick="ordenarTabla(6)">Subtotal</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for v in ventas %}
+    <tr>
+      <td>{{ v.pedido.fecha_pedido }}</td>
+      <td>{{ v.pedido.numero_pedido }}</td>
+      <td>{{ v.pedido.cliente.nombre_completo }}</td>
+      <td>{{ v.producto.nombre }}</td>
+      <td>{{ v.cantidad }}</td>
+      <td>{{ v.precio_unitario }}</td>
+      <td>{{ v.subtotal }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No hay ventas con esos filtros.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Gráfico
+  const ventasLabels = {{ chart_labels|safe }};
+  const ventasData = {{ chart_data|safe }};
+
+  const ctxVentas = document.getElementById('ventasChart').getContext('2d');
+  new Chart(ctxVentas, {
+    type: 'bar',
+    data: {
+      labels: ventasLabels,
+      datasets: [{
+        label: 'Total vendido por fecha',
+        data: ventasData,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+
+  // Ordenar tabla (simple)
+  function ordenarTabla(colIndex) {
+    const tabla = document.getElementById('tabla-ventas');
+    const filas = Array.from(tabla.tBodies[0].rows);
+    const asc = tabla.getAttribute('data-ord') !== 'asc';
+    filas.sort((a, b) => {
+      const A = a.cells[colIndex].innerText;
+      const B = b.cells[colIndex].innerText;
+      if (!isNaN(A) && !isNaN(B)) {
+        return asc ? A - B : B - A;
+      }
+      return asc ? A.localeCompare(B) : B.localeCompare(A);
+    });
+    filas.forEach(f => tabla.tBodies[0].appendChild(f));
+    tabla.setAttribute('data-ord', asc ? 'asc' : 'desc');
+  }
+</script>
+
+{% endblock %}
